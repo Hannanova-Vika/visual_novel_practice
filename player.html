@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прохождение квеста</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .game-title {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #e94057, #f27121);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .game-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            min-height: 200px;
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(135deg, #e94057, #f27121);
+            transform: translateX(5px);
+        }
+
+        .game-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .reset-btn, .back-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover, .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .history-btn {
+            background: transparent;
+            border: none;
+            color: #f27121;
+            cursor: pointer;
+        }
+
+        /* История */
+        .history-panel {
+            position: fixed;
+            right: -350px;
+            top: 0;
+            width: 350px;
+            height: 100vh;
+            background: #0f0f23;
+            transition: right 0.3s;
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .history-panel.open {
+            right: 0;
+        }
+
+        .history-panel h3 {
+            margin-bottom: 20px;
+        }
+
+        .history-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .close-history {
+            float: right;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+            }
+            .game-text {
+                font-size: 16px;
+            }
+            .history-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="game-title" id="gameTitle">Загрузка...</div>
+    <div class="game-text" id="gameText"></div>
+    <div class="choices" id="choicesContainer"></div>
+    <div class="game-footer">
+        <button class="back-btn" onclick="goBack()">◀ Назад</button>
+        <button class="history-btn" onclick="toggleHistory()">📜 История</button>
+        <button class="reset-btn" onclick="resetGame()">🔄 Начать заново</button>
+    </div>
+</div>
+
+<div class="history-panel" id="historyPanel">
+    <button class="close-history" onclick="toggleHistory()">✕</button>
+    <h3>История диалогов</h3>
+    <div id="historyList"></div>
+</div>
+
+<script>
+    // Данные игры
+    let currentScenario = null;
+    let currentSceneId = null;
+    let gameHistory = [];
+    let previousSceneId = null;
+    let gameVariables = {};
+
+    // Загрузка сценария
+    function loadGame() {
+        // Пытаемся загрузить сценарий из localStorage
+        const savedScenario = localStorage.getItem('currentScenario');
+        const savedState = localStorage.getItem('gameState');
+        
+        if (savedScenario) {
+            currentScenario = JSON.parse(savedScenario);
+            document.getElementById('gameTitle').textContent = currentScenario.title || 'Визуальная новелла';
+            
+            if (savedState) {
+                const state = JSON.parse(savedState);
+                currentSceneId = state.currentSceneId;
+                gameHistory = state.gameHistory || [];
+                gameVariables = state.gameVariables || {};
+            } else {
+                currentSceneId = currentScenario.startScene;
+                gameHistory = [];
+                gameVariables = {};
+            }
+            
+            renderScene();
+        } else {
+            // Демо-сценарий
+            currentScenario = {
+                id: 'demo',
+                title: 'Демо-квест: Таинственный особняк',
+                startScene: 'scene1',
+                scenes: {
+                    scene1: {
+                        text: 'Вы просыпаетесь в незнакомом тёмном особняке. Вокруг царит тишина, лишь где-то вдалеке слышны шаги. Что будете делать?',
+                        background: 'mansion',
+                        choices: [
+                            { text: 'Осмотреться вокруг', nextScene: 'scene2', condition: null },
+                            { text: 'Пойти на звук шагов', nextScene: 'scene3', condition: null }
+                        ]
+                    },
+                    scene2: {
+                        text: 'Вы находите старый дневник на столе. В нём описана тайна этого места. Вы решаете...',
+                        background: 'library',
+                        choices: [
+                            { text: 'Прочитать дневник', nextScene: 'ending_good', condition: null },
+                            { text: 'Вернуться в коридор', nextScene: 'scene1', condition: null }
+                        ]
+                    },
+                    scene3: {
+                        text: 'Вы подходите к источнику звука и видите призрака! Он предлагает вам покинуть особняк...',
+                        background: 'hall',
+                        choices: [
+                            { text: 'Согласиться и уйти', nextScene: 'ending_neutral', condition: null },
+                            { text: 'Задать вопрос', nextScene: 'scene2', condition: null }
+                        ]
+                    },
+                    ending_good: {
+                        text: 'Вы раскрыли тайну особняка и обрели покой. Это была захватывающая история! Поздравляем с хорошей концовкой!',
+                        background: 'garden',
+                        choices: []
+                    },
+                    ending_neutral: {
+                        text: 'Вы покидаете особняк, оставляя его тайны неразгаданными. Кто знает, что ждёт вас впереди...',
+                        background: 'exit',
+                        choices: []
+                    }
+                }
+            };
+            document.getElementById('gameTitle').textContent = currentScenario.title;
+            currentSceneId = currentScenario.startScene;
+            renderScene();
+        }
+    }
+
+    function renderScene() {
+        const scene = currentScenario.scenes[currentSceneId];
+        if (!scene) {
+            document.getElementById('gameText').innerHTML = '<p>Ошибка: сцена не найдена</p>';
+            return;
+        }
+        
+        // Добавляем в историю (если не дублируем)
+        if (gameHistory.length === 0 || gameHistory[gameHistory.length-1].text !== scene.text) {
+            gameHistory.push({
+                text: scene.text,
+                sceneId: currentSceneId,
+                timestamp: new Date().toLocaleTimeString()
+            });
+        }
+        
+        // Отображаем текст с эффектом печатной машинки
+        const textElement = document.getElementById('gameText');
+        textElement.innerHTML = '';
+        typeText(scene.text, textElement);
+        
+        // Отображаем варианты выбора
+        const choicesContainer = document.getElementById('choicesContainer');
+        if (scene.choices && scene.choices.length > 0) {
+            choicesContainer.innerHTML = scene.choices.map((choice, idx) => {
+                // Проверка условия
+                let isVisible = true;
+                if (choice.condition) {
+                    isVisible = evaluateCondition(choice.condition, gameVariables);
+                }
+                if (!isVisible) return '';
+                return `<button class="choice-btn" onclick="makeChoice(${idx})">${choice.text}</button>`;
+            }).join('');
+        } else {
+            choicesContainer.innerHTML = '<button class="choice-btn" onclick="resetGame()">🏁 Завершить игру</button>';
+        }
+        
+        // Сохраняем состояние
+        saveGameState();
+        updateHistoryDisplay();
+    }
+
+    // Эффект печатной машинки
+    function typeText(text, element, index = 0) {
+        if (index < text.length) {
+            element.innerHTML += text[index];
+            setTimeout(() => typeText(text, element, index + 1), 20);
+        }
+    }
+
+    function makeChoice(choiceIndex) {
+        const scene = currentScenario.scenes[currentSceneId];
+        if (!scene || !scene.choices[choiceIndex]) return;
+        
+        const choice = scene.choices[choiceIndex];
+        previousSceneId = currentSceneId;
+        
+        // Выполняем действия (изменение переменных)
+        if (choice.actions) {
+            choice.actions.forEach(action => {
+                if (action.type === 'setVariable') {
+                    gameVariables[action.name] = action.value;
+                } else if (action.type === 'addItem') {
+                    if (!gameVariables.inventory) gameVariables.inventory = [];
+                    gameVariables.inventory.push(action.item);
+                }
+            });
+        }
+        
+        // Переход к следующей сцене
+        if (choice.nextScene) {
+            currentSceneId = choice.nextScene;
+            renderScene();
+        }
+    }
+
+    function evaluateCondition(condition, variables) {
+        // Простая проверка условий
+        try {
+            if (condition.includes('==')) {
+                const [left, right] = condition.split('==');
+                const leftVal = variables[left.trim()] !== undefined ? variables[left.trim()] : left.trim();
+                const rightVal = variables[right.trim()] !== undefined ? variables[right.trim()] : right.trim().replace(/['"]/g, '');
+                return leftVal == rightVal;
+            }
+            if (condition.includes('>')) {
+                const [left, right] = condition.split('>');
+                const leftVal = variables[left.trim()] || 0;
+                const rightVal = parseFloat(right.trim());
+                return leftVal > rightVal;
+            }
+            if (condition.includes('<')) {
+                const [left, right] = condition.split('<');
+                const leftVal = variables[left.trim()] || 0;
+                const rightVal = parseFloat(right.trim());
+                return leftVal < rightVal;
+            }
+            return true;
+        } catch(e) {
+            return true;
+        }
+    }
+
+    function goBack() {
+        if (gameHistory.length > 1) {
+            gameHistory.pop();
+            const prev = gameHistory[gameHistory.length - 1];
+            if (prev) {
+                currentSceneId = prev.sceneId;
+                renderScene();
+            }
+        }
+    }
+
+    function resetGame() {
+        currentSceneId = currentScenario.startScene;
+        gameHistory = [];
+        gameVariables = {};
+        previousSceneId = null;
+        renderScene();
+    }
+
+    function saveGameState() {
+        localStorage.setItem('gameState', JSON.stringify({
+            currentSceneId: currentSceneId,
+            gameHistory: gameHistory,
+            gameVariables: gameVariables
+        }));
+    }
+
+    function toggleHistory() {
+        const panel = document.getElementById('historyPanel');
+        panel.classList.toggle('open');
+    }
+
+    function updateHistoryDisplay() {
+        const container = document.getElementById('historyList');
+        if (!container) return;
+        
+        container.innerHTML = gameHistory.slice().reverse().map(item => `
+            <div class="history-item">
+                <div>${item.text.substring(0, 100)}${item.text.length > 100 ? '...' : ''}</div>
+                <div style="font-size: 10px; color: #888; margin-top: 5px;">${item.timestamp}</div>
+            </div>
+        `).join('');
+    }
+
+    // Автосохранение
+    setInterval(() => {
+        if (currentScenario) {
+            saveGameState();
+        }
+    }, 30000);
+
+    loadGame();
+</script>
+
+</body>
+</html>

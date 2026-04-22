@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор визуальных новелл</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: white;
+            line-height: 1.6;
+        }
+
+        /* Шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #e94057, #f27121);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            transition: color 0.3s;
+        }
+
+        .nav a:hover {
+            color: #f27121;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e94057, #f27121);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .btn-primary:hover, .btn-outline:hover {
+            transform: scale(1.05);
+        }
+
+        /* Герой-блок */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: rgba(255,255,255,0.8);
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        /* Блоки */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Популярные новеллы */
+        .novels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .novel-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .novel-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .novel-cover {
+            height: 160px;
+            background: linear-gradient(135deg, #e94057, #f27121);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .novel-info {
+            padding: 15px;
+        }
+
+        .novel-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .novel-author {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 8px;
+        }
+
+        .novel-rating {
+            color: #ffc107;
+            font-size: 12px;
+        }
+
+        /* Подвал */
+        .footer {
+            background: rgba(0,0,0,0.4);
+            text-align: center;
+            padding: 30px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .hero h1 {
+                font-size: 28px;
+            }
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">✨ VN Constructor</div>
+    <nav class="nav">
+        <a href="index.html">Главная</a>
+        <a href="constructor.html">Конструктор</a>
+        <a href="#" onclick="showCatalog()">Каталог</a>
+        <a href="#" onclick="showCommunity()">Сообщество</a>
+    </nav>
+    <div>
+        <button class="btn btn-outline" onclick="location.href='register.html'">Войти</button>
+        <button class="btn btn-primary" onclick="location.href='register.html'" style="margin-left: 10px;">Регистрация</button>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Создавай свои <span style="color: #f27121;">визуальные новеллы</span> без программирования</h1>
+    <p>Интуитивный конструктор с визуальным редактором сцен, системой ветвления и встроенной библиотекой ассетов</p>
+    <div class="hero-buttons">
+        <button class="btn btn-primary" onclick="location.href='constructor.html'">🎨 Начать творить</button>
+        <button class="btn btn-outline" onclick="showDemo()">🎮 Играть</button>
+    </div>
+</section>
+
+<div class="container">
+    <h2 class="section-title">Всё для творчества</h2>
+    <div class="grid">
+        <div class="card">
+            <div class="card-icon">🎬</div>
+            <h3>Визуальный редактор</h3>
+            <p>Drag-and-drop сцены, древовидная карта сценария</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">👥</div>
+            <h3>Система персонажей</h3>
+            <p>Спрайты, эмоции, позы, костюмы</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">🔀</div>
+            <h3>Ветвление и переменные</h3>
+            <p>Сложная логика сценария, условия, инвентарь</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">🎵</div>
+            <h3>Музыка и звуки</h3>
+            <p>Фоновая музыка и звуковые эффекты</p>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <h2 class="section-title">Популярные новеллы</h2>
+    <div class="novels-grid" id="novelsGrid">
+        <!-- Карточки загружаются через JS -->
+    </div>
+</div>
+
+<div class="container" style="background: rgba(255,255,255,0.05); border-radius: 20px; margin-bottom: 40px;">
+    <h2 class="section-title">Почему выбирают нас</h2>
+    <div class="grid">
+        <div class="card">
+            <div class="card-icon">0₽</div>
+            <h3>Полностью бесплатно</h3>
+            <p>Все функции доступны</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">∞</div>
+            <h3>Без ограничений</h3>
+            <p>Сцены, персонажи, ассеты</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">☁️</div>
+            <h3>Облачное хранение</h3>
+            <p>Доступ с любого устройства</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">📱</div>
+            <h3>Кроссплатформенность</h3>
+            <p>Работает везде</p>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 Конструктор визуальных новелл. Все права защищены.</p>
+    <p style="margin-top: 10px;">
+        <a href="#" style="color: #f27121; text-decoration: none;">Политика конфиденциальности</a> | 
+        <a href="#" style="color: #f27121; text-decoration: none;">Пользовательское соглашение</a>
+    </p>
+</footer>
+
+<script>
+    // Данные для демонстрации
+    const popularNovels = [
+        { id: 1, title: 'Тени прошлого', author: 'Анна Морозова', rating: 4.8, genre: 'Мистика' },
+        { id: 2, title: 'Выбор судьбы', author: 'Дмитрий Волков', rating: 4.5, genre: 'Романтика' },
+        { id: 3, title: 'Последний рубеж', author: 'Игорь Соколов', rating: 4.9, genre: 'Фэнтези' }
+    ];
+
+    // Загрузка популярных новелл
+    function loadNovels() {
+        const grid = document.getElementById('novelsGrid');
+        if (!grid) return;
+        
+        grid.innerHTML = popularNovels.map(novel => `
+            <div class="novel-card" onclick="playNovel(${novel.id})">
+                <div class="novel-cover">📖</div>
+                <div class="novel-info">
+                    <div class="novel-title">${novel.title}</div>
+                    <div class="novel-author">${novel.author}</div>
+                    <div class="novel-rating">★ ${novel.rating} • ${novel.genre}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function playNovel(id) {
+        localStorage.setItem('currentNovelId', id);
+        location.href = 'player.html';
+    }
+
+    function showCatalog() {
+        alert('Каталог новелл будет доступен в следующей версии');
+    }
+
+    function showCommunity() {
+        alert('Сообщество авторов откроется скоро');
+    }
+
+    function showDemo() {
+        // Демо-квест
+        const demoScenario = {
+            id: 'demo',
+            title: 'Демо-квест: Таинственный особняк',
+            startScene: 'scene1',
+            scenes: {
+                scene1: {
+                    text: 'Вы просыпаетесь в незнакомом тёмном особняке. Вокруг царит тишина, лишь где-то вдалеке слышны шаги. Что будете делать?',
+                    background: 'mansion',
+                    choices: [
+                        { text: 'Осмотреться вокруг', nextScene: 'scene2', condition: null },
+                        { text: 'Пойти на звук шагов', nextScene: 'scene3', condition: null }
+                    ]
+                },
+                scene2: {
+                    text: 'Вы находите старый дневник на столе. В нём описана тайна этого места. Вы решаете...',
+                    background: 'library',
+                    choices: [
+                        { text: 'Прочитать дневник', nextScene: 'ending_good', condition: null },
+                        { text: 'Вернуться в коридор', nextScene: 'scene1', condition: null }
+                    ]
+                },
+                scene3: {
+                    text: 'Вы подходите к источнику звука и видите призрака! Он предлагает вам покинуть особняк...',
+                    background: 'hall',
+                    choices: [
+                        { text: 'Согласиться и уйти', nextScene: 'ending_neutral', condition: null },
+                        { text: 'Задать вопрос', nextScene: 'scene2', condition: null }
+                    ]
+                },
+                ending_good: {
+                    text: 'Вы раскрыли тайну особняка и обрели покой. Это была захватывающая история!',
+                    background: 'garden',
+                    choices: []
+                },
+                ending_neutral: {
+                    text: 'Вы покидаете особняк, оставляя его тайны неразгаданными. Кто знает, что ждёт вас впереди...',
+                    background: 'exit',
+                    choices: []
+                }
+            }
+        };
+        
+        localStorage.setItem('currentScenario', JSON.stringify(demoScenario));
+        location.href = 'player.html';
+    }
+
+    loadNovels();
+</script>
+
+</body>
+</html>

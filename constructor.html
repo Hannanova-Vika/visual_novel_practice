@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор сценариев</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: white;
+        }
+
+        /* Шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: #0f0f23;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #e94057, #f27121);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e94057, #f27121);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        /* Основной контейнер */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* Боковая панель со сценами */
+        .scenes-panel {
+            width: 300px;
+            background: #0f0f23;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .scenes-panel h3 {
+            margin-bottom: 15px;
+        }
+
+        .scene-list {
+            list-style: none;
+        }
+
+        .scene-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .scene-item:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .scene-item.active {
+            background: linear-gradient(135deg, #e94057, #f27121);
+        }
+
+        .add-scene-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px dashed rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Область редактирования */
+        .editor-panel {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* Варианты выбора */
+        .choices-container {
+            margin-top: 20px;
+        }
+
+        .choice-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .choice-item input {
+            margin-bottom: 10px;
+        }
+
+        .btn-remove {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-add-choice {
+            background: rgba(255,255,255,0.1);
+            border: 1px dashed rgba(255,255,255,0.3);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Кнопки сохранения */
+        .save-bar {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            left: 300px;
+            background: #0f0f23;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">✏️ Редактор сценариев</div>
+    <div>
+        <button class="btn btn-outline" onclick="previewGame()">👁️ Предпросмотр</button>
+        <button class="btn btn-primary" onclick="saveProject()" style="margin-left: 10px;">💾 Сохранить проект</button>
+        <button class="btn btn-outline" onclick="location.href='index.html'" style="margin-left: 10px;">🏠 Выйти</button>
+    </div>
+</header>
+
+<div class="main-container">
+    <!-- Панель со сценами -->
+    <div class="scenes-panel">
+        <h3>Сцены проекта</h3>
+        <ul class="scene-list" id="sceneList"></ul>
+        <button class="add-scene-btn" onclick="addNewScene()">+ Добавить сцену</button>
+    </div>
+
+    <!-- Панель редактирования -->
+    <div class="editor-panel">
+        <div class="form-group">
+            <label>Название сцены</label>
+            <input type="text" id="sceneName" placeholder="Например: Вступление">
+        </div>
+
+        <div class="form-group">
+            <label>Текст сцены</label>
+            <textarea id="sceneText" placeholder="Опишите, что происходит в этой сцене..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Фоновое изображение</label>
+            <select id="sceneBackground">
+                <option value="forest">Лес</option>
+                <option value="castle">Замок</option>
+                <option value="city">Город</option>
+                <option value="mansion">Особняк</option>
+                <option value="dark">Темная комната</option>
+            </select>
+        </div>
+
+        <div class="choices-container">
+            <h3>Варианты выбора для игрока</h3>
+            <div id="choicesList"></div>
+            <button class="btn-add-choice" onclick="addChoice()">+ Добавить вариант выбора</button>
+        </div>
+    </div>
+</div>
+
+<div class="save-bar">
+    <span id="saveStatus" style="flex:1; color: #4caf50;">Готово</span>
+    <button class="btn btn-outline" onclick="exportToHtml()">📄 Экспорт в HTML</button>
+</div>
+
+<script>
+    // Структура проекта
+    let currentProject = {
+        id: Date.now(),
+        title: 'Новый проект',
+        scenes: {},
+        currentSceneId: null
+    };
+
+    let scenesList = [];
+
+    // Инициализация
+    function init() {
+        // Загружаем сохранённый проект или создаём новый
+        const saved = localStorage.getItem('currentProject');
+        if (saved) {
+            currentProject = JSON.parse(saved);
+            scenesList = Object.keys(currentProject.scenes);
+            if (scenesList.length === 0) {
+                createDefaultScene();
+            }
+        } else {
+            createDefaultScene();
+        }
+        
+        renderSceneList();
+        if (currentProject.currentSceneId && currentProject.scenes[currentProject.currentSceneId]) {
+            loadSceneToEditor(currentProject.currentSceneId);
+        } else if (scenesList.length > 0) {
+            loadSceneToEditor(scenesList[0]);
+        }
+    }
+
+    function createDefaultScene() {
+        const sceneId = 'scene_' + Date.now();
+        currentProject.scenes[sceneId] = {
+            id: sceneId,
+            name: 'Начальная сцена',
+            text: 'Это ваша первая сцена. Напишите здесь текст повествования или диалог.',
+            background: 'forest',
+            choices: []
+        };
+        scenesList = [sceneId];
+        currentProject.currentSceneId = sceneId;
+        saveToLocal();
+    }
+
+    function addNewScene() {
+        const sceneId = 'scene_' + Date.now();
+        const newSceneName = `Сцена ${scenesList.length + 1}`;
+        currentProject.scenes[sceneId] = {
+            id: sceneId,
+            name: newSceneName,
+            text: 'Новая сцена. Опишите, что происходит...',
+            background: 'forest',
+            choices: []
+        };
+        scenesList.push(sceneId);
+        currentProject.currentSceneId = sceneId;
+        renderSceneList();
+        loadSceneToEditor(sceneId);
+        saveToLocal();
+        showStatus('Сцена добавлена', 'success');
+    }
+
+    function renderSceneList() {
+        const container = document.getElementById('sceneList');
+        if (!container) return;
+        
+        container.innerHTML = scenesList.map(sceneId => {
+            const scene = currentProject.scenes[sceneId];
+            const isActive = currentProject.currentSceneId === sceneId;
+            return `<li class="scene-item ${isActive ? 'active' : ''}" onclick="loadSceneToEditor('${sceneId}')">
+                        ${scene?.name || 'Без названия'}
+                    </li>`;
+        }).join('');
+    }
+
+    function loadSceneToEditor(sceneId) {
+        const scene = currentProject.scenes[sceneId];
+        if (!scene) return;
+        
+        currentProject.currentSceneId = sceneId;
+        document.getElementById('sceneName').value = scene.name || '';
+        document.getElementById('sceneText').value = scene.text || '';
+        document.getElementById('sceneBackground').value = scene.background || 'forest';
+        
+        renderChoices(scene.choices || []);
+        renderSceneList();
+    }
+
+    function renderChoices(choices) {
+        const container = document.getElementById('choicesList');
+        if (!container) return;
+        
+        if (!choices || choices.length === 0) {
+            container.innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center;">Нет вариантов выбора. Добавьте первый вариант.</p>';
+            return;
+        }
+        
+        container.innerHTML = choices.map((choice, idx) => `
+            <div class="choice-item">
+                <input type="text" placeholder="Текст выбора" value="${escapeHtml(choice.text)}" onchange="updateChoice(${idx}, 'text', this.value)">
+                <select onchange="updateChoice(${idx}, 'nextScene', this.value)">
+                    <option value="">--- Выберите следующую сцену ---</option>
+                    ${scenesList.map(sceneId => {
+                        const scene = currentProject.scenes[sceneId];
+                        return `<option value="${sceneId}" ${choice.nextScene === sceneId ? 'selected' : ''}>${scene?.name || sceneId}</option>`;
+                    }).join('')}
+                </select>
+                <button class="btn-remove" onclick="removeChoice(${idx})">Удалить</button>
+            </div>
+        `).join('');
+    }
+
+    function addChoice() {
+        const scene = currentProject.scenes[currentProject.currentSceneId];
+        if (!scene) return;
+        
+        if (!scene.choices) scene.choices = [];
+        scene.choices.push({
+            text: 'Новый вариант',
+            nextScene: '',
+            condition: null
+        });
+        
+        renderChoices(scene.choices);
+        saveToLocal();
+    }
+
+    function updateChoice(index, field, value) {
+        const scene = currentProject.scenes[currentProject.currentSceneId];
+        if (scene && scene.choices[index]) {
+            scene.choices[index][field] = value;
+            saveToLocal();
+        }
+    }
+
+    function removeChoice(index) {
+        const scene = currentProject.scenes[currentProject.currentSceneId];
+        if (scene && scene.choices) {
+            scene.choices.splice(index, 1);
+            renderChoices(scene.choices);
+            saveToLocal();
+        }
+    }
+
+    function saveSceneFromEditor() {
+        const scene = currentProject.scenes[currentProject.currentSceneId];
+        if (!scene) return;
+        
+        scene.name = document.getElementById('sceneName').value;
+        scene.text = document.getElementById('sceneText').value;
+        scene.background = document.getElementById('sceneBackground').value;
+        
+        saveToLocal();
+        renderSceneList();
+        showStatus('Сцена сохранена', 'success');
+    }
+
+    function saveProject() {
+        saveSceneFromEditor();
+        showStatus('Проект сохранён!', 'success');
+        setTimeout(() => showStatus('Готово', 'normal'), 2000);
+    }
+
+    function saveToLocal() {
+        localStorage.setItem('currentProject', JSON.stringify(currentProject));
+    }
+
+    function showStatus(msg, type) {
+        const statusEl = document.getElementById('saveStatus');
+        if (statusEl) {
+            statusEl.textContent = msg;
+            statusEl.style.color = type === 'success' ? '#4caf50' : '#ffc107';
+        }
+    }
+
+    // Добавьте эту функцию в constructor.html
+function saveToPlayerFormat() {
+    saveSceneFromEditor();
+    
+    // Преобразуем проект в формат, понятный плееру
+    const playerScenario = {
+        id: currentProject.id,
+        title: currentProject.title || 'Новый проект',
+        startScene: currentProject.currentSceneId || scenesList[0],
+        scenes: {}
+    };
+    
+    // Копируем все сцены, убеждаясь, что у каждой есть id
+    for (const [sceneId, scene] of Object.entries(currentProject.scenes)) {
+        playerScenario.scenes[sceneId] = {
+            id: sceneId,
+            name: scene.name,
+            text: scene.text,
+            background: scene.background,
+            choices: scene.choices || []
+        };
+    }
+    
+    localStorage.setItem('currentScenario', JSON.stringify(playerScenario));
+    return playerScenario;
+}
+
+// Замените существующую функцию previewGame на эту:
+function previewGame() {
+    const scenario = saveToPlayerFormat();
+    // Открываем плеер в новой вкладке
+    window.open('player.html', '_blank');
+}
+
+
+
+    function exportToHtml() {
+        saveSceneFromEditor();
+        // Генерация HTML файла с игрой
+        const scenario = {
+            id: currentProject.id,
+            title: currentProject.title,
+            startScene: currentProject.currentSceneId || scenesList[0],
+            scenes: currentProject.scenes
+        };
+        
+        const html = generateGameHtml(scenario);
+        const blob = new Blob([html], {type: 'text/html'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentProject.title || 'game'}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showStatus('Экспорт завершён!', 'success');
+    }
+
+    function generateGameHtml(scenario) {
+        return `<!DOCTYPE html>
+        <html>
+        <head><meta charset="UTF-8"><title>${scenario.title}</title>
+        <style>
+            *{margin:0;padding:0;box-sizing:border-box;}
+            body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63);color:white;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;}
+            .game-container{max-width:700px;width:100%;background:rgba(0,0,0,0.5);border-radius:20px;padding:30px;backdrop-filter:blur(10px);}
+            .game-text{font-size:18px;line-height:1.6;margin-bottom:30px;}
+            .choices{display:flex;flex-direction:column;gap:10px;}
+            .choice-btn{padding:12px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:white;cursor:pointer;transition:all 0.3s;}
+            .choice-btn:hover{background:linear-gradient(135deg,#e94057,#f27121);}
+            .reset-btn{margin-top:20px;padding:10px;background:rgba(255,255,255,0.1);border:none;border-radius:10px;color:white;cursor:pointer;}
+        </style>
+        </head>
+        <body>
+        <div class="game-container">
+            <div class="game-text" id="gameText">Загрузка...</div>
+            <div class="choices" id="choicesContainer"></div>
+            <button class="reset-btn" onclick="resetGame()">🔄 Начать заново</button>
+        </div>
+        <script>
+            const scenario = ${JSON.stringify(scenario)};
+            let currentSceneId = scenario.startScene;
+            let gameState = {};
+            
+            function loadScene() {
+                const scene = scenario.scenes[currentSceneId];
+                if (!scene) {
+                    document.getElementById('gameText').innerHTML = 'Ошибка: сцена не найдена';
+                    return;
+                }
+                document.getElementById('gameText').innerHTML = scene.text.replace(/\\n/g,'<br>');
+                const choicesContainer = document.getElementById('choicesContainer');
+                if (scene.choices && scene.choices.length > 0) {
+                    choicesContainer.innerHTML = scene.choices.map(choice => 
+                        '<button class="choice-btn" onclick="makeChoice(\\'' + choice.nextScene + '\\')">' + choice.text + '</button>'
+                    ).join('');
+                } else {
+                    choicesContainer.innerHTML = '<button class="choice-btn" onclick="resetGame()">🏁 Конец игры</button>';
+                }
+            }
+            
+            function makeChoice(nextScene) {
+                if (nextScene) {
+                    currentSceneId = nextScene;
+                    loadScene();
+                }
+            }
+            
+            function resetGame() {
+                currentSceneId = scenario.startScene;
+                gameState = {};
+                loadScene();
+            }
+            
+            loadScene();
+        <\/script>
+        </body>
+        </html>`;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Автосохранение каждые 30 секунд
+    setInterval(() => {
+        saveProject();
+    }, 30000);
+
+    init();
+</script>
+
+</body>
+</html>

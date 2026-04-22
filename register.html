@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Конструктор визуальных новелл</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            max-width: 450px;
+            width: 100%;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .register-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #e94057, #f27121);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .register-header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f27121;
+            background: rgba(255,255,255,0.15);
+        }
+
+        .form-group input.error {
+            border-color: #ff4444;
+        }
+
+        .error-text {
+            color: #ff4444;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Индикатор силы пароля */
+        .password-strength {
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s;
+        }
+
+        .strength-text {
+            font-size: 11px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Чекбокс */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+        }
+
+        .checkbox-group a {
+            color: #f27121;
+            text-decoration: none;
+        }
+
+        /* Кнопки */
+        .btn-register {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #e94057, #f27121);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Социальные кнопки */
+        .social-divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .social-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .social-divider span {
+            background: rgba(255,255,255,0.08);
+            padding: 0 15px;
+            position: relative;
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .social-btn.vk {
+            background: #4c75a3;
+            color: white;
+        }
+
+        .social-btn.yandex {
+            background: #fc3f1d;
+            color: white;
+        }
+
+        .social-btn.google {
+            background: white;
+            color: #333;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .login-link {
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .login-link a {
+            color: #f27121;
+            text-decoration: none;
+        }
+
+        .success-message {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #4caf50;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <div class="register-header">
+        <h1>Создать аккаунт</h1>
+        <p>Присоединяйся к сообществу авторов</p>
+    </div>
+
+    <div id="messageArea"></div>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label>Имя пользователя</label>
+            <input type="text" id="username" placeholder="Как к вам обращаться">
+            <span class="error-text" id="usernameError"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="example@mail.ru">
+            <span class="error-text" id="emailError"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" id="password" placeholder="Минимум 6 символов">
+            <div class="password-strength" id="passwordStrength">
+                <div class="strength-bar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <span class="strength-text" id="strengthText"></span>
+            </div>
+            <span class="error-text" id="passwordError"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Подтвердите пароль</label>
+            <input type="password" id="confirmPassword" placeholder="Повторите пароль">
+            <span class="error-text" id="confirmError"></span>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="agreeTerms">
+            <label>Я соглашаюсь с <a href="#">пользовательским соглашением</a> и <a href="#">политикой конфиденциальности</a></label>
+        </div>
+
+        <button type="submit" class="btn-register" id="submitBtn">Зарегистрироваться</button>
+    </form>
+
+    <div class="social-divider">
+        <span>или</span>
+    </div>
+
+    <div class="social-buttons">
+        <button class="social-btn vk" onclick="socialLogin('vk')">VK ID</button>
+        <button class="social-btn yandex" onclick="socialLogin('yandex')">Яндекс ID</button>
+        <button class="social-btn google" onclick="socialLogin('google')">Google</button>
+    </div>
+
+    <div class="login-link">
+        Уже есть аккаунт? <a href="#" onclick="alert('Функция входа будет доступна в следующей версии')">Войти</a>
+    </div>
+</div>
+
+<script>
+    // Оценка силы пароля
+    function getPasswordStrength(password) {
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/\d/)) strength++;
+        if (password.match(/[^a-zA-Z\d]/)) strength++;
+        return strength;
+    }
+
+    function getStrengthText(strength) {
+        if (strength === 0) return 'Введите пароль';
+        if (strength === 1) return 'Слабый';
+        if (strength === 2) return 'Средний';
+        return 'Сильный';
+    }
+
+    function getStrengthColor(strength) {
+        if (strength === 1) return '#ff4444';
+        if (strength === 2) return '#ffaa00';
+        if (strength >= 3) return '#00c851';
+        return '#ddd';
+    }
+
+    // Валидация email
+    function validateEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+
+    // Обновление индикатора силы пароля
+    document.getElementById('password').addEventListener('input', function(e) {
+        const password = e.target.value;
+        const strength = getPasswordStrength(password);
+        const fill = document.getElementById('strengthFill');
+        const text = document.getElementById('strengthText');
+        
+        fill.style.width = `${strength * 25}%`;
+        fill.style.backgroundColor = getStrengthColor(strength);
+        text.textContent = getStrengthText(strength);
+        text.style.color = getStrengthColor(strength);
+    });
+
+    // Обработка отправки формы
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Сброс ошибок
+        document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
+        document.querySelectorAll('input').forEach(el => el.classList.remove('error'));
+        
+        let isValid = true;
+        
+        // Валидация имени
+        const username = document.getElementById('username').value;
+        if (!username) {
+            document.getElementById('usernameError').textContent = 'Введите имя пользователя';
+            document.getElementById('username').classList.add('error');
+            isValid = false;
+        } else if (username.length < 3) {
+            document.getElementById('usernameError').textContent = 'Имя должно содержать минимум 3 символа';
+            document.getElementById('username').classList.add('error');
+            isValid = false;
+        }
+        
+        // Валидация email
+        const email = document.getElementById('email').value;
+        if (!email) {
+            document.getElementById('emailError').textContent = 'Введите email';
+            document.getElementById('email').classList.add('error');
+            isValid = false;
+        } else if (!validateEmail(email)) {
+            document.getElementById('emailError').textContent = 'Введите корректный email';
+            document.getElementById('email').classList.add('error');
+            isValid = false;
+        }
+        
+        // Валидация пароля
+        const password = document.getElementById('password').value;
+        if (!password) {
+            document.getElementById('passwordError').textContent = 'Введите пароль';
+            document.getElementById('password').classList.add('error');
+            isValid = false;
+        } else if (password.length < 6) {
+            document.getElementById('passwordError').textContent = 'Пароль должен содержать минимум 6 символов';
+            document.getElementById('password').classList.add('error');
+            isValid = false;
+        }
+        
+        // Проверка совпадения паролей
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        if (password !== confirmPassword) {
+            document.getElementById('confirmError').textContent = 'Пароли не совпадают';
+            document.getElementById('confirmPassword').classList.add('error');
+            isValid = false;
+        }
+        
+        // Проверка согласия
+        const agreeTerms = document.getElementById('agreeTerms').checked;
+        if (!agreeTerms) {
+            alert('Необходимо согласиться с условиями использования');
+            isValid = false;
+        }
+        
+        if (isValid) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Регистрация...';
+            
+            // Имитация API-запроса
+            setTimeout(() => {
+                // Сохраняем данные пользователя
+                const user = {
+                    username: username,
+                    email: email,
+                    registeredAt: new Date().toISOString()
+                };
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                // Показываем сообщение об успехе
+                const messageArea = document.getElementById('messageArea');
+                messageArea.innerHTML = '<div class="success-message">✓ Регистрация успешна! Перенаправление...</div>';
+                
+                // Перенаправление на главную
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            }, 1000);
+        }
+    });
+    
+    function socialLogin(provider) {
+        alert(`Вход через ${provider.toUpperCase()} будет доступен в следующей версии`);
+    }
+</script>
+
+</body>
+</html>
